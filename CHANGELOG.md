@@ -7,10 +7,13 @@ DSH `0.3.0-rc.2` alignment. Per the
 §4.4: no upstream surface this plugin consumes was removed or renamed; the host
 half's detection and rewrite behavior is unchanged. The Web client half moves to
 React 19 and the dynamic client-package subpaths, which is why this is a minor
-bump from 0.7.0 (the client half no longer loads on a 0.2.2 React 18 Web host).
+bump from 0.7.0 (the `0.3.0` Web client contracts are React 19 plus the
+`/client` subpaths; a `0.2.2` Web host must stay on 0.7.0 for the card and
+chip).
 
-- **deps**: the 11 consumed `@deepseek-ai/dsh-*` devDependencies (the 10 from
-  0.7.0 plus `@deepseek-ai/dsh-client-ui-conversation`) are pinned exact to
+- **deps**: the 11 consumed `@deepseek-ai/dsh-*` devDependencies (the full set
+  already present on 0.7.0, including
+  `@deepseek-ai/dsh-client-ui-conversation`) are re-pinned exact to
   `0.3.0-rc.2`; the base libraries move to the target host versions
   `@deepseek-ai/cordis` `4.2.0` / `@deepseek-ai/schemastery` `3.20.0`.
   `pnpm-lock.yaml` was regenerated in place with `--no-frozen-lockfile
@@ -52,8 +55,8 @@ Upstream contract check against the `0.3.0-rc.2` source tree:
 - `packages/core/tools/src/events.ts:41` — `tools/post-execute` signature
   unchanged; `packages/core/agent/src/runtime-types.ts:139-148,351` —
   `agent/pre-step` still accepts `{ kind: 'reject' }`.
-- `packages/core/settings/src/index.ts:266` — `configure(presentation, owner)`
-  unchanged.
+- `packages/settings/settings/src/index.ts:266` — `configure(presentation,
+  owner)` unchanged.
 - client contracts: `ui-plugin-manager/src/client/slot-contract.ts:182` still
   declares `plugins.row.config`; `:205-207` `ConfigPageForm`;
   `ui-settings/src/client/config-form-types.ts:8` `ConfigFormSnapshot`;

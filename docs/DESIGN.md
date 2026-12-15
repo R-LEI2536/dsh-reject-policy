@@ -153,7 +153,7 @@ hover 才有底色、窄行 `@container` 收起文字只留盾形图标），彻
 - **可见性门控**：Host 不服务 namespace（`configForms.whileServed`）则整条
   不注册；describe mirror 首个 section 未到（`status !== 'ready'`）渲染
   null。liveshare 非 owner：`settings/describe` 本身就是 owner-only
-  （`endpoint-classification.ts:111`），describe 失败 → mirror 无 view →
+  （`endpoint-classification.ts:111` on 0.2.2-rc.3; `:132` on 0.3.0-rc.2），describe 失败 → mirror 无 view →
   `whileServed` 永不注册——chip 与卡片一样**整条不存在**；「绕开
   `pluginManager/listBundles` 门」只是绕开了 Plugins 页那道门，没绕开
   settings 这道。`writable=false` 分支（可见但 inert + readOnly tooltip）

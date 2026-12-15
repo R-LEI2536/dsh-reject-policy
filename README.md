@@ -11,7 +11,7 @@ When the official `serviceAsk` rejects a tool call, the model receives a fixed d
 
 The plugin does not modify DSH source code. Both behaviors attach to existing waterfalls (`tools/post-execute`, `agent/pre-step`).
 
-A rejection is recognized by the structured identity `error.info = { name: 'ApprovalError', code: 'APPROVAL_REJECTED' }` that DSH `0.2.2-rc.3`+ records on the denied tool result — the only detection signal. Hosts whose approval denial carries no `error.info` (`0.2.1-rc.*` / `0.2.2-rc.1`–`rc.2`) are **not supported**: the `^0.2.2-rc.3` host peer floor makes the boot compatibility gate reject the install there. Version 0.8.0 also covers `0.3.0-rc.2`+ (`^0.3.0-rc.2`).
+A rejection is recognized by the structured identity `error.info = { name: 'ApprovalError', code: 'APPROVAL_REJECTED' }` that DSH `0.2.2-rc.3`+ records on the denied tool result — the only detection signal. Hosts whose approval denial carries no `error.info` (`0.2.1-rc.*` / `0.2.2-rc.1`–`rc.2`) are **not supported**: the `^0.2.2-rc.3` host peer floor makes the boot compatibility gate reject the install there. Version 0.8.0 also covers the `0.3.0` train from `0.3.0-rc.2` (`^0.3.0-rc.2`).
 
 ## Behavior modes
 
@@ -28,7 +28,7 @@ A rejection is recognized by the structured identity `error.info = { name: 'Appr
 
 ## Installation
 
-Requires DSH `0.2.2-rc.3`+ on the 0.2.2 train or `0.3.0-rc.2`+ on the 0.3.0 train (`@deepseek-ai/dsh-*` peers `^0.2.2-rc.3 || ^0.3.0-rc.2`); built, typechecked and tested against `0.3.0-rc.2`. Approval denials carry `error.info` — the only detection signal — from `0.2.2-rc.3`, so the boot compatibility gate rejects the plugin on any older host (`0.2.2-rc.1`–`rc.2`, `0.2.1-rc.*`, `0.2.0-rc.*` or below); install it in the same batch as the host upgrade.
+Requires DSH `0.2.2-rc.3`+ or the `0.3.0` train from `0.3.0-rc.2` (`@deepseek-ai/dsh-*` peers `^0.2.2-rc.3 || ^0.3.0-rc.2`); built, typechecked and tested against `0.3.0-rc.2`. Approval denials carry `error.info` — the only detection signal — from `0.2.2-rc.3`, so the boot compatibility gate rejects the plugin on any older host (`0.2.2-rc.1`–`rc.2`, `0.2.1-rc.*`, `0.2.0-rc.*` or below); install it in the same batch as the host upgrade.
 
 The **Web client half** targets the `0.3.0-rc.2` client packages: React 19 (`react` / `react-dom` peers `^19.3.1`) and the dynamic `@deepseek-ai/dsh-client-ui-primitives/client` and `@deepseek-ai/dsh-client-ui-slots/client` subpaths. On a `0.2.2` host the host half still activates under the peer range, but the Plugins-page card and composer mode chip require the `0.3.0` Web composition; use `0.7.0` when those surfaces must work on a `0.2.2` host.
 
