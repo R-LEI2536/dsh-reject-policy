@@ -27,14 +27,14 @@
  * events, which would make that explanation unreachable.
  */
 import { useCallback, useState, useSyncExternalStore, type ReactElement } from 'react'
-import { IconShieldOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconShieldOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: pulls the Conversation slot map entry ('conversation.input.left')
 // and its owner props into the program. No runtime import — see
 // the purity-gate notes in RejectPolicyCard.tsx.
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 // Type-only: `ConfigForm` / `ConfigFormSnapshot` carriers.
 import type { ConfigForm, ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Import the pure type surface from `../shared`, NOT from `../index`.
 import type { RejectMode, RejectPolicySettings } from '../shared'
 import css from './RejectPolicyDock.module.css'

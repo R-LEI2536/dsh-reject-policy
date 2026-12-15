@@ -45,8 +45,11 @@ const EXTERNAL = [
   '@deepseek-ai/dsh-client-ui-settings',
   '@deepseek-ai/dsh-client-ui-plugin-manager',
   '@deepseek-ai/dsh-client-ui-renderer',
-  '@deepseek-ai/dsh-client-ui-primitives',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
   'react',
+  'react/jsx-runtime',
+  'react-dom',
+  'react-dom/client',
 ]
 
 /** Virtual-id wrapper keeping module CSS away from tsdown's own CSS pipeline

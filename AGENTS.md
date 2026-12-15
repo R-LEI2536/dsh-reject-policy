@@ -5,18 +5,31 @@ rejected, and optionally halts the turn after the rejection.
 
 ## Project
 
-- Standalone DSH plugin package (version `0.7.0`, `name = dsh-reject-policy`).
-- Targets DSH `0.2.2-rc.3`+ (`^0.2.2-rc.3` peer ranges; the 11 consumed
-  `@deepseek-ai/dsh-*` packages are also pinned as exact `devDependencies`
-  to the latest verified rc (`0.2.2-rc.3`) for typecheck/build). The peer
-  floor is the **detection floor**: approval denials carry `error.info` only
-  from `0.2.2-rc.3`, and info-only detection means anything older can never
+- Standalone DSH plugin package (version `0.8.0`, `name = dsh-reject-policy`).
+- Targets DSH `0.2.2-rc.3`+ and `0.3.0-rc.2`+ (`^0.2.2-rc.3 ||
+  ^0.3.0-rc.2` peer ranges; the 11 consumed `@deepseek-ai/dsh-*` packages are
+  also pinned as exact `devDependencies` to the latest verified rc
+  (`0.3.0-rc.2`) for typecheck/build). The `^0.2.2-rc.3` floor is the
+  **detection floor**: approval denials carry `error.info` only from
+  `0.2.2-rc.3`, and info-only detection means anything older can never
   trigger — so the boot compatibility gate now rejects installs on
-  `0.2.2-rc.1`–`rc.2`, `0.2.1-rc.*` and `0.2.0-rc.*` (or older) hosts
-  alike.
-- Building and verifying against the `0.2.2-rc.3` devDeps requires Node
-  `>= 24.9.0` (that train dropped Node 22). The published plugin has no Node
-  floor of its own; it runs on whatever Node the host runs.
+  `0.2.2-rc.1`–`rc.2`, `0.2.1-rc.*` and `0.2.0-rc.*` (or older) hosts alike.
+  `^0.3.0-rc.2` covers `0.3.0-rc.2` through `0.3.1` (not `0.3.0-rc.0/rc.1`
+  or `0.4.0-rc.1`).
+- The **Web client half** requires React 19 (`react` / `react-dom` peers and
+  devDeps `^19.3.1`, `@types/react` / `@types/react-dom` `~19.3`) and imports
+  the dynamic client-package subpaths
+  `@deepseek-ai/dsh-client-ui-primitives/client` and
+  `@deepseek-ai/dsh-client-ui-slots/client`. The `0.3.0` Web composition
+  supplies the `immediately: true` rows `ui-slots` / `ui-primitives`; the host
+  half still serves `0.2.2-rc.3+` hosts, but keep `0.7.0` when the Plugins
+  card / composer chip must work on a `0.2.2` host (React 18 there).
+- Building and verifying against the `0.3.0-rc.2` devDeps requires Node
+  `^24.22.3 || >=26.13.1` (that train's `engines.node`); the machine's
+  default Node 24.18.0 is below the floor, so use the fnm Node 26.15.0 bin:
+  `PATH=/home/hive/.local/share/fnm/node-versions/v26.15.0/installation/bin:$PATH`.
+  The published plugin has no Node floor of its own; it runs on whatever Node
+  the host runs.
 - Lives at the repo root, deliberately **not** inside a `packages/` directory
   — it is deployment-side composition, not an official upstream package.
 - Two halves compiled into one published surface:
@@ -55,7 +68,10 @@ Run from the repo root with `pnpm`.
   pnpm refuses to recreate `node_modules` without a TTY. When bumping the dsh
   train, add `--no-frozen-lockfile --config.minimumReleaseAge=0` (`CI=true`
   implies a frozen lockfile, and pnpm 11's default 1440-minute release-age
-  window would otherwise resolve back to the previous rc).
+  window would otherwise resolve back to the previous rc). The `0.2.2-rc.3` →
+  `0.3.0-rc.2` bump rewrote the tracked `pnpm-lock.yaml` in place with
+  `--no-frozen-lockfile` + `--config.minimumReleaseAge=0`; no manual delete was
+  needed (verify the old rc is gone by grep).
 - `pnpm run typecheck` — `tsc --noEmit` against `tsconfig.json` (host tree).
 - `pnpm run typecheck:client` — `tsc --noEmit -p tsconfig.client.json`
   (client tree; `noEmit: true`).
@@ -139,11 +155,16 @@ Run from the repo root with `pnpm`.
   the composer tool-row switch (`ctx.slots.inject('conversation.input.left',
   () => ctx.slots.register({ ..., order: 20, inject: () => ({ form:
   ctx.configForms.get(...) }) }, RejectPolicyDock))` — the chip binds its
-  own provider-owned shared form instead of a page-supplied one). All
-  `@deepseek-ai/dsh-client-*` imports are `import type {}` for
-  service/slot-map augmentation only — value imports would break the bundle.
+  own provider-owned shared form instead of a page-supplied one). The
+  `@deepseek-ai/dsh-client-*` runtime import is the `/client` subpath
+  (`ui-primitives/client`); the rest are `import type {}` for service/slot-map
+  augmentation (also `/client` on 0.3.0). Value imports from the host tree or
+  the bare UI package root would break the bundle.
 - `src/client/RejectPolicyCard.tsx` — renders inside the Plugins page's row
-  detail view. Props: `PropsRuntime<'plugins.row.config'> & PropsLocale<...>`;
+  detail view. Value imports use `@deepseek-ai/dsh-client-ui-primitives/client`
+  (`Menu`, `IconChevronDownOutlineRegular`); slot/owner-prop types use
+  `@deepseek-ai/dsh-client-ui-slots/client`. Props:
+  `PropsRuntime<'plugins.row.config'> & PropsLocale<...>`;
   `view === 'summary'` yields the one-liner, `view === 'page'` renders the
   staged Save/Discard form over the page-supplied `ConfigPageForm`
   (`form.state` snapshot + `form.mutate`; `set`/`unset` become
@@ -159,9 +180,11 @@ Run from the repo root with `pnpm`.
 - `src/client/RejectPolicyDock.tsx` — the persistent `mode` switch chip in
   the composer's tool row (`conversation.input.left`, order 20, trailing the
   third-party approval-mode chip at order 10 — the same row as the
-  permission/plan seats). Binds the same shared
-  form as the card (`ctx.configForms.get` caches per namespace → one
-  instance) and reads it via `useSyncExternalStore` wrapped in
+  permission/plan seats). Value imports use
+  `@deepseek-ai/dsh-client-ui-primitives/client` (`Tooltip`,
+  `IconShieldOutlineRegular`); slot/prop types use the `/client` subpaths.
+  Binds the same shared form as the card (`ctx.configForms.get` caches per
+  namespace → one instance) and reads it via `useSyncExternalStore` wrapped in
   `useCallback`-bound callbacks — the form's `subscribe`/`getSnapshot` are
   prototype methods reading `this`, bare references crash on mount (see
   the pitfall below); renders null while `snapshot.status !== 'ready'`.
@@ -202,7 +225,11 @@ Run from the repo root with `pnpm`.
   `src/client/index.ts` directly, never `tsc -p tsconfig.client.json`,
   wraps output in a `window.__ModuleLoader__.load` factory banner). The
   client half's `dsh-css-modules-inline` plugin sorts the lightningcss class
-  map by local name so the emitted bundle is byte-reproducible.
+  map by local name so the emitted bundle is byte-reproducible. `EXTERNAL`
+  must contain the exact specifier the client imports:
+  `@deepseek-ai/dsh-client-ui-primitives/client` (the bare package no longer
+  matches), plus `react` / `react/jsx-runtime` / `react-dom` /
+  `react-dom/client`; everything else is inlined.
 - `tsconfig.json` excludes `src/client` and `tests`; `tsconfig.client.json`
   is `noEmit` and exists only for the typecheck gate.
 
@@ -248,20 +275,34 @@ Run from the repo root with `pnpm`.
   typechecks/builds against). **Note**:
   prerelease semver does not float forward across patch lines under
   node-semver's default prerelease rules (`^0.2.0-rc.1` never resolves
-  `0.2.1-rc.*`) — bump both explicitly when chasing a new train, and delete
-  `pnpm-lock.yaml` before reinstalling. The `0.2.2-rc.1` train raises the base
-  libraries to `@deepseek-ai/cordis` `4.1.0` and `@deepseek-ai/schemastery`
-  `3.19.0`; the peers must cover both the old and the new minor (`^4.0.5`,
-  `^3.18.5`), because `~4.0.5` / `~3.18.5` stop below them.
-- Write dsh peer ranges as an OR **only while one artifact must serve several
-  trains** — `^0.2.1-rc.1 || ^0.2.2-rc.1` was such a case, kept the gate and
-  pnpm happy at once (the boot gate tests each peer with
-  `semver.satisfies(..., { includePrerelease: true })`, under which
-  `^0.2.1-rc.1` already admitted `0.2.2-rc.1`; node-semver's **default** rules
-  — pnpm peer resolution, `npm ls` — did not). Since info-only detection the
-  range is a single `^0.2.2-rc.3`: do not widen it below the detection floor,
-  never write `^0.2.2` alone (it rejects `0.2.2-rc.*` prerelease hosts), and
-  never pin an exact rc in peers — the next rc would be rejected again.
+  `0.2.1-rc.*`) — bump both explicitly when chasing a new train. The
+  `0.2.2-rc.1` train raised the base libraries to `@deepseek-ai/cordis`
+  `4.1.0` and `@deepseek-ai/schemastery` `3.19.0`; `0.3.0-rc.2` raises them
+  to `4.2.0` / `3.20.0`. The peers must cover both the old and the new minor
+  (`^4.0.5`, `^3.18.5`), because `~4.0.5` / `~3.18.5` stop below them. The
+  0.3.0 bump updated the tracked `pnpm-lock.yaml` in place; only delete it if
+  a stale resolution persists.
+- Write dsh peer ranges as an OR when one artifact must serve several
+  trains: currently `^0.2.2-rc.3 || ^0.3.0-rc.2`. The boot gate tests each
+  peer with `semver.satisfies(..., { includePrerelease: true })`, while
+  node-semver's **default** rules (pnpm peer resolution, `npm ls`) do not — so
+  the OR keeps both the gate and the package manager happy. Do not widen
+  below the `^0.2.2-rc.3` detection floor, never write `^0.2.2` alone (it
+  rejects `0.2.2-rc.*` prerelease hosts), and never pin an exact rc in peers
+  — the next rc would be rejected again. `^0.3.0-rc.2` covers
+  `0.3.0-rc.2` through `0.3.1` and stops before `0.4.0-rc.1`; a `^0.2.x`
+  range never reaches `0.3.0-rc.2`.
+- **Client package subpaths (0.3.0+).** `ui-slots`, `ui-primitives`, and
+  `ui-dockkit` are `immediately: true` dynamic plugins; use
+  `@deepseek-ai/dsh-client-ui-primitives/client` /
+  `@deepseek-ai/dsh-client-ui-slots/client` for value, type, and
+  `declare module` uses. The browser module table aliases `/client` to the bare
+  package, and `tsdown.config.ts` EXTERNAL must list the exact `/client`
+  specifier the source imports (the bare package no longer matches).
+- **React 19 client types (0.3.0+).** `react` / `react-dom` peers and devDeps
+  are `^19.3.1`; `@types/react` / `@types/react-dom` are `~19.3`. Do not bring
+  back a React 18 copy or React 19-removed APIs; the Web shell provides React
+  19.3 through the module table.
 
 ## The boot compatibility gate
 
@@ -302,7 +343,8 @@ rejected inside `engines.dsh`. Consequences that bite this repo:
   read its candidate list first. The denial message text is not a contract;
   upstream rewording it changes nothing here.
 - **A `block` decision's `info` must be passed through.** The registry rebuilds
-  a blocked result as `{ message, ...decision.info }` (`pipeline.ts:501-505`),
+  a blocked result as `{ message, ...decision.info }` (`pipeline.ts:501-505` on
+  `0.2.2-rc.3`, `:628-633` on `0.3.0-rc.2`),
   so blocking a rejection without re-attaching `info` would erase the upstream
   approval identity. Keep the conditional spread in `src/index.ts`; only
   `APPROVAL_REJECTED` may be re-attached, never invented for cancel/unavailable.
@@ -330,36 +372,42 @@ rejected inside `engines.dsh`. Consequences that bite this repo:
   wraps the whole page in `remoteAccess.whenAccess('pluginManager/listBundles')`,
   and that endpoint is `owner-only`
   (`packages/experimental/liveshare/src/endpoint-classification.ts:144` on
-  `0.2.2-rc.1`, `:147` on `0.2.2-rc.3`), so a
+  `0.2.2-rc.1`, `:147` on `0.2.2-rc.3`, `:170` on `0.3.0-rc.2`), so a
   non-owner Peer — restricted or not — never mounts `plugins.row.config`; the
   card's absence there is expected host behavior, not a registration bug.
   Verify the card on an owner session. The composer chip is **not** gated by
   that endpoint, but it is gated on `settings/describe`, which liveshare
-  also classifies `owner-only` (`endpoint-classification.ts:111`) — a
+  also classifies `owner-only` (`endpoint-classification.ts:111` on
+  `0.2.2-rc.3`, `:132` on `0.3.0-rc.2`) — a
   non-owner Peer never sees the chip either, because the describe mirror
   never gets a view and `whileServed` never fires. `snapshot.writable ===
   false` is a defensive read-only path; the shipped settings provider
   always reports `writable: true`.
-- **cordis 4.1.0 splits raw vs resolved config.** `fiber.config` is the raw
+- **cordis 4.1.0+ splits raw vs resolved config.** `fiber.config` is the raw
   patch input now; the schema-resolved Config (with the volatile references)
   lives on `fiber.effectiveConfig`, which is what the Loader's `_commitVolatile`
-  reads. On 4.1.0 `fiber.config.mode` is `undefined` unless the fixture patch
-  sets `mode`, so the old fixture's write threw on that undefined reference;
-  read `fiber.effectiveConfig` instead.
+  reads. On 4.1.0+ (including 4.2.0) `fiber.config.mode` is `undefined` unless
+  the fixture patch sets `mode`, so the old fixture's write threw on that
+  undefined reference; read `fiber.effectiveConfig` instead.
 - **Client bundle purity gate.** Never `import` (value) anything from
   `../index` inside `src/client/`. Value imports drag
   `@deepseek-ai/schemastery` into the browser bundle, which the loader's
   module table does not answer — the plugin then fails to load with
   "missed the module table". Cross from the client to the host tree only
   via `src/shared.ts`, and only via `import type` for slot-map augmentation.
+  Externalize `@deepseek-ai/dsh-client-ui-primitives/client` (not the bare
+  root) in `tsdown.config.ts`; the built `lib/client.js` should require only
+  `react`, `react/jsx-runtime`, and that primitive subpath.
 - **`package.json#dsh.client.inject` and tsdown's `EXTERNAL` must stay in
-  sync.** The loader answers a bare specifier only when the plugin's boot
-  row declares it (`dsh.client.inject`), which is exactly what `tsdown` must
-  leave external. `@deepseek-ai/dsh-client-ui-conversation` is consumed
+  sync.** `dsh.client.inject` keeps bare package names (the `0.3.0` module
+  table aliases each `/client` import to the bare row); `tsdown.config.ts`
+  EXTERNAL must list the exact `/client` specifier the client source imports
+  (`@deepseek-ai/dsh-client-ui-primitives/client`), plus the baseline React
+  specifiers. `@deepseek-ai/dsh-client-ui-conversation` is consumed
   **type-only** and is deliberately absent from both lists: a value import
-  would inline the whole conversation package into `lib/client.js`, and
-  adding it to `EXTERNAL` without a matching `dsh.client.inject` entry
-  would fail at load with "missed the module table".
+  would inline the whole conversation package into `lib/client.js`, and adding
+  it to `EXTERNAL` without a matching `dsh.client.inject` entry would fail at
+  load with "missed the module table".
 - **CSS Modules go through `tsdown`, not `tsc`.** The
   `tsconfig.client.json` `outDir` would mirror `src/` paths under
   `lib/types/client/...`, a layout rolldown cannot read. `tsdown.config.ts`
@@ -384,6 +432,15 @@ rejected inside `engines.dsh`. Consequences that bite this repo:
   `tsdown.config.ts` sorted them, every rebuild produced a different
   `lib/client.js` (hash values stable, key order not). Keep the sort —
   without it, a no-op rebuild shows up as a spurious `lib/client.js` diff.
+- **Node floor moved on 0.3.0.** Root `engines.node` is `^24.22.3 ||
+  >=26.13.1`. The machine's default Node 24.18.0 is below it; run
+  install/build/typecheck/test with Node 26.15.0 from fnm
+  (`/home/hive/.local/share/fnm/node-versions/v26.15.0/installation/bin`).
+  The published plugin itself has no Node floor.
+- **React 19 client half is not a free upgrade for old hosts.** The manifest's
+  dsh peers still admit `0.2.2-rc.3` so the host half loads, but the Web card
+  and composer chip need React 19 and the `0.3.0` `/client` client packages.
+  Keep `0.7.0` for a `0.2.2` host that needs those surfaces.
 - **`lib/` must be rebuilt and committed before every tag.** GitHub-source
   installs consume whatever is committed in git — no `prepare`/build step
   runs. A tag whose commit lacks `lib/index.js` installs "successfully" but
@@ -396,8 +453,9 @@ rejected inside `engines.dsh`. Consequences that bite this repo:
   `pnpm` scripts above (`typecheck`, `typecheck:client`, `ci:drift`, `test`,
   `build`) plus reviewer discipline.
 - **Upstream line numbers cited in comments/docs drift across DSH releases**
-  (`packages/core/tools/src/pipeline.ts:468` on `0.2.2-rc.3`, `error-codes.ts:9-12`,
-  in `README.md` and `docs/DESIGN.md`), and the files themselves can move.
+  (`packages/core/tools/src/pipeline.ts:596` on `0.3.0-rc.2`, `:468` on
+  `0.2.2-rc.3`, `error-codes.ts:9-12`, in `README.md` and `docs/DESIGN.md`),
+  and the files themselves can move.
   Do not "fix" a cited line to match a renumbered release — the detection
   contract is the two identity strings, not any line. Treat locations as
   informational only; the drift check asserts on the strings `ApprovalError`

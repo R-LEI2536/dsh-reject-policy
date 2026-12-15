@@ -1,5 +1,95 @@
 # Changelog
 
+## 0.8.0 (2026-12-15)
+
+DSH `0.3.0-rc.2` alignment. Per the
+[DSH 0.3.0-rc.2 plugin upgrade guide](../deepseek-harness/DSH-0.3.0-rc.2-插件升级指南.md)
+§4.4: no upstream surface this plugin consumes was removed or renamed; the host
+half's detection and rewrite behavior is unchanged. The Web client half moves to
+React 19 and the dynamic client-package subpaths, which is why this is a minor
+bump from 0.7.0 (the client half no longer loads on a 0.2.2 React 18 Web host).
+
+- **deps**: the 11 consumed `@deepseek-ai/dsh-*` devDependencies (the 10 from
+  0.7.0 plus `@deepseek-ai/dsh-client-ui-conversation`) are pinned exact to
+  `0.3.0-rc.2`; the base libraries move to the target host versions
+  `@deepseek-ai/cordis` `4.2.0` / `@deepseek-ai/schemastery` `3.20.0`.
+  `pnpm-lock.yaml` was regenerated in place with `--no-frozen-lockfile
+  --config.minimumReleaseAge=0`; no `0.2.2-rc.3` / `0.2.1-rc.*` resolution
+  remains.
+- **peers**: every dsh peer range becomes
+  `^0.2.2-rc.3 || ^0.3.0-rc.2`. The `^0.2.2-rc.3` floor remains the detection
+  floor; `^0.3.0-rc.2` covers `0.3.0-rc.2` through `0.3.1`, and does not admit
+  `0.3.0-rc.0/rc.1` or `0.4.0-rc.1`.
+- **client (React 19)**: `react` / `react-dom` peers and devDeps are `^19.3.1`;
+  `@types/react` / `@types/react-dom` are `~19.3`. `RejectPolicyCard.tsx` and
+  `RejectPolicyDock.tsx` value-import from
+  `@deepseek-ai/dsh-client-ui-primitives/client`; type imports and the
+  `declare module` seat use `@deepseek-ai/dsh-client-ui-slots/client`. No
+  React 19-removed API, `JSX.Element`, or no-argument `useRef` remains.
+- **build**: `tsdown.config.ts` EXTERNAL lists the exact
+  `@deepseek-ai/dsh-client-ui-primitives/client` specifier (the bare package no
+  longer matches) and keeps the baseline React specifiers external. The built
+  `lib/client.js` requires only `react`, `react/jsx-runtime`, and
+  `@deepseek-ai/dsh-client-ui-primitives/client`.
+- **host**: unchanged. Detection stays info-only on the persisted
+  `ApprovalError` / `APPROVAL_REJECTED` identity; the literal fallback remains
+  removed. Only the upstream line reference in the comment moved to
+  `pipeline.ts:596` on `0.3.0-rc.2` (`:468` on `0.2.2-rc.3`).
+- **compat**: the boot gate accepts `0.3.0-rc.2` with the new peers and still
+  accepts `0.2.2-rc.3` (wide floor) while rejecting `0.2.2-rc.1`; `engines.dsh`
+  is still absent, so the manifest stays peer-based. The Web card/chip need
+  React 19 and the `0.3.0` `/client` dynamic rows; keep 0.7.0 when those
+  surfaces must run on a 0.2.2 host.
+
+Upstream contract check against the `0.3.0-rc.2` source tree:
+
+- `packages/core/tools/src/error-codes.ts:9-12` — `ApprovalError` /
+  `APPROVAL_REJECTED` values unchanged.
+- `packages/core/tools/src/pipeline.ts:596` — the denial text is still
+  `the user rejected tool "<name>"`; `pipeline.ts:628-633` rebuilds a blocked
+  result as `{ message, ...decision.info }`, so `info` pass-through is still
+  required.
+- `packages/core/tools/src/events.ts:41` — `tools/post-execute` signature
+  unchanged; `packages/core/agent/src/runtime-types.ts:139-148,351` —
+  `agent/pre-step` still accepts `{ kind: 'reject' }`.
+- `packages/core/settings/src/index.ts:266` — `configure(presentation, owner)`
+  unchanged.
+- client contracts: `ui-plugin-manager/src/client/slot-contract.ts:182` still
+  declares `plugins.row.config`; `:205-207` `ConfigPageForm`;
+  `ui-settings/src/client/config-form-types.ts:8` `ConfigFormSnapshot`;
+  `config-form.ts:308` `whileServed`; `ui-conversation/src/client/contract/slots.ts:324`
+  still declares `conversation.input.left`.
+- `packages/experimental/liveshare/src/endpoint-classification.ts:132,170` —
+  `settings/describe` and `pluginManager/listBundles` remain `owner-only`.
+- client package manifests still export `./client` (`ui-primitives`,
+  `ui-slots`, `ui-conversation`); the browser module table aliases `/client` to
+  the bare row. Root `engines.node` is `^24.22.3 || >=26.13.1`.
+- Appendix B contract greps over `src` (removed tool APIs, React 19 removed
+  APIs / `JSX.Element`, old client root imports, removed subagent selection
+  projection) — 0 hits; the only client UI imports are the `/client` subpaths.
+
+Verified on `0.3.0-rc.2` devDeps (Node 26.15.0, pnpm 11.28.5):
+`pnpm install`; `ci:drift` (both identities found in the installed
+`dsh-tools/src/error-codes.ts`); host `typecheck`; client `typecheck:client`;
+`test` (27/27 across 8 cases); `build` (host + client). The worktree build's
+`lib/client.js` externals were checked (only `react`, `react/jsx-runtime`,
+`@deepseek-ai/dsh-client-ui-primitives/client`). Compatibility gate with the
+target's own `app-boot`: manifest PASS on `0.3.0-rc.2`, PASS on `0.2.2-rc.3`
+(wide floor), controls REJECT (exact previous `engines.dsh`, exact previous
+peer, exact target `engines.dsh` at the previous runtime).
+
+`lib/` is intentionally **not** in the alignment commit: per `AGENTS.md`, the
+final `lib/` is rebuilt from the main checkout (the CSS-module hash embeds the
+absolute source path) and committed separately before the tag. The worktree
+`lib/` was only used for verification and was restored.
+
+Still to verify live once the host moves to `0.3.0-rc.2`: cold start without a
+boot-gate warning (and rejection on an old host); the Plugins-page Configure
+card and composer chip under React 19, including `/client` module-table
+resolution and `conversation.input.left` registration; a volatile `mode` write
+from both surfaces; and a real approval rejection with `error.info` rewriting
+and stopping the turn.
+
 ## 0.7.0 (2026-11-22)
 
 The composer mode switch moves out of the dock strip into the composer's

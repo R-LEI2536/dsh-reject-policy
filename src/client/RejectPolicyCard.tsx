@@ -18,13 +18,13 @@
  * description fallback when the bundle supplies no description.
  */
 import { useRef, useState, type ReactElement } from 'react'
-import { IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconChevronDownOutlineRegular, Menu } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: the Plugins page's SlotMap merge ('plugins.row.config') and the
 // `ConfigPageForm` owner props it supplies.
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 // Type-only: `ConfigFormSnapshot` (the state carrier inside `ConfigPageForm`).
 import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
-import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Import the pure type surface from `../shared`, NOT from `../index`.
 // `../index` pulls in `@deepseek-ai/schemastery` as a runtime value; doing so
 // would drag a `require("@deepseek-ai/schemastery")` into the client bundle,

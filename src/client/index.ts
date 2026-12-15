@@ -47,7 +47,7 @@ import { RejectPolicyCard } from './RejectPolicyCard'
 import { RejectPolicyDock, type RejectPolicyDockInjected } from './RejectPolicyDock'
 import { en, zh, type RejectPolicyKey } from './locales'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** The reject-policy card + dock copy. */
     'reject-policy': RejectPolicyKey

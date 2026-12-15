@@ -132,7 +132,8 @@ export function clearStopPending(session: Session): void { stopPending.delete(se
  *
  * 只认 0.2.2-rc.3+ 写入并**持久化**的结构化身份 `error.info =
  * { name: 'ApprovalError', code: 'APPROVAL_REJECTED' }`
- * （`packages/core/tools/src/pipeline.ts:468` 的 `approvalDenial(...)` 写入）：
+ * （`packages/core/tools/src/pipeline.ts:596` on 0.3.0-rc.2 / `:468` on
+ * 0.2.2-rc.3 的 `approvalDenial(...)` 写入）：
  * 文案是写给人读的，`code` 才是给程序读的契约，上游改措辞不影响检测。
  * 只认 `APPROVAL_REJECTED`——`APPROVAL_CANCELLED`（用户取消了审批弹窗）与
  * `APPROVAL_UNAVAILABLE`（没有可用审批通道）都不是「用户拒绝」：既不改写，

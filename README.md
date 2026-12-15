@@ -11,7 +11,7 @@ When the official `serviceAsk` rejects a tool call, the model receives a fixed d
 
 The plugin does not modify DSH source code. Both behaviors attach to existing waterfalls (`tools/post-execute`, `agent/pre-step`).
 
-A rejection is recognized by the structured identity `error.info = { name: 'ApprovalError', code: 'APPROVAL_REJECTED' }` that DSH `0.2.2-rc.3`+ records on the denied tool result — the only detection signal. Hosts whose approval denial carries no `error.info` (`0.2.1-rc.*` / `0.2.2-rc.1`–`rc.2`) are **not supported**: the `^0.2.2-rc.3` peer floor makes the boot compatibility gate reject the install there.
+A rejection is recognized by the structured identity `error.info = { name: 'ApprovalError', code: 'APPROVAL_REJECTED' }` that DSH `0.2.2-rc.3`+ records on the denied tool result — the only detection signal. Hosts whose approval denial carries no `error.info` (`0.2.1-rc.*` / `0.2.2-rc.1`–`rc.2`) are **not supported**: the `^0.2.2-rc.3` host peer floor makes the boot compatibility gate reject the install there. Version 0.8.0 also covers `0.3.0-rc.2`+ (`^0.3.0-rc.2`).
 
 ## Behavior modes
 
@@ -28,7 +28,9 @@ A rejection is recognized by the structured identity `error.info = { name: 'Appr
 
 ## Installation
 
-Requires DSH `0.2.2-rc.3`+ — built, typechecked and tested against `0.2.2-rc.3`. The `@deepseek-ai/dsh-*` peer ranges are `^0.2.2-rc.3`: approval denials carry `error.info` — the only detection signal — from that rc, so the boot compatibility gate rejects the plugin on any older host (`0.2.2-rc.1`–`rc.2`, `0.2.1-rc.*`, `0.2.0-rc.*` or below); install it in the same batch as the host upgrade.
+Requires DSH `0.2.2-rc.3`+ on the 0.2.2 train or `0.3.0-rc.2`+ on the 0.3.0 train (`@deepseek-ai/dsh-*` peers `^0.2.2-rc.3 || ^0.3.0-rc.2`); built, typechecked and tested against `0.3.0-rc.2`. Approval denials carry `error.info` — the only detection signal — from `0.2.2-rc.3`, so the boot compatibility gate rejects the plugin on any older host (`0.2.2-rc.1`–`rc.2`, `0.2.1-rc.*`, `0.2.0-rc.*` or below); install it in the same batch as the host upgrade.
+
+The **Web client half** targets the `0.3.0-rc.2` client packages: React 19 (`react` / `react-dom` peers `^19.3.1`) and the dynamic `@deepseek-ai/dsh-client-ui-primitives/client` and `@deepseek-ai/dsh-client-ui-slots/client` subpaths. On a `0.2.2` host the host half still activates under the peer range, but the Plugins-page card and composer mode chip require the `0.3.0` Web composition; use `0.7.0` when those surfaces must work on a `0.2.2` host.
 
 ```sh
 dsh plugin --profile web add "link:/path/to/dsh-reject-policy"
@@ -126,17 +128,18 @@ the user.
 - **Coverage** is limited to tool calls that go through the agent loop. Harness-internal bash and other out-of-loop tool calls are not observable here.
 - **`mode` defaults to `'stop'`**, which closes the turn on the very first rejection. Consumers that want "rewrite only, never halt" should set `mode: 'default'` at install time or flip it with the composer tool-row chip (or the Plugins page).
 - **The card exposes only `mode`.** `stopOnRejectTools` is runtime-editable through `ctx.settings.update` but has no UI control on the row page yet.
-- **Plugins page availability** (host behavior on `0.2.2-rc.1`+): the page is gated by `remoteAccess.whenAccess('pluginManager/listBundles')`, so the row's Configure page (`plugins.row.config`) only mounts for the owner session — that endpoint is `owner-only` (`packages/experimental/liveshare/src/endpoint-classification.ts:144` on `0.2.2-rc.1`, `:147` on `0.2.2-rc.3`), and any non-owner Peer (restricted or unrestricted) lacks it. In that case message rewriting still works — only the settings card is absent. The composer dock switch is **not** gated by that endpoint, but it is gated on `settings/describe` — which liveshare also classifies `owner-only` — so a non-owner Peer does not see the chip either; the switch's `writable === false` branch is a defensive path for read-only settings providers (the shipped one is always writable). Runtime edits through `ctx.settings.update` are unaffected.
+- **Plugins page availability** (host behavior on `0.2.2-rc.1`+): the page is gated by `remoteAccess.whenAccess('pluginManager/listBundles')`, so the row's Configure page (`plugins.row.config`) only mounts for the owner session — that endpoint is `owner-only` (`packages/experimental/liveshare/src/endpoint-classification.ts:144` on `0.2.2-rc.1`, `:147` on `0.2.2-rc.3`, `:170` on `0.3.0-rc.2`), and any non-owner Peer (restricted or unrestricted) lacks it. In that case message rewriting still works — only the settings card is absent. The composer dock switch is **not** gated by that endpoint, but it is gated on `settings/describe` — which liveshare also classifies `owner-only` (`:111` on `0.2.2-rc.3`, `:132` on `0.3.0-rc.2`) — so a non-owner Peer does not see the chip either; the switch's `writable === false` branch is a defensive path for read-only settings providers (the shipped one is always writable). Runtime edits through `ctx.settings.update` are unaffected.
+- **Web client on a 0.2.2 host.** The 0.8.0 client half requires React 19 and the `0.3.0` dynamic client packages (`ui-primitives/client`, `ui-slots/client`). On a `0.2.2-rc.3` host the host half still loads, but the Plugins card and composer chip do not; pin `0.7.0` for those surfaces.
 
 ## Reference
 
 - [docs/DESIGN.md](./docs/DESIGN.md) — design rationale, implementation mechanism, rejected alternatives.
 - [docs/UPGRADE-0.1.7-LESSONS.md](./docs/UPGRADE-0.1.7-LESSONS.md) — the 0.1.7-rc.2 migration retrospective: live-test matrix, pitfalls (version floors, volatile typing, the retired Settings entry), and a reusable upgrade checklist.
-- `@deepseek-ai/dsh-tools` — upstream approval rejection flow that this plugin detects (`packages/core/tools/src/pipeline.ts:468` on `0.2.2-rc.3`, `:460` on `0.2.2-rc.1`; `src/index.ts:1763` on `0.2.1-rc.*`, `1755` on `0.2.0-rc.*`).
+- `@deepseek-ai/dsh-tools` — upstream approval rejection flow that this plugin detects (`packages/core/tools/src/pipeline.ts:596` on `0.3.0-rc.2`, `:468` on `0.2.2-rc.3`, `:460` on `0.2.2-rc.1`; `src/index.ts:1763` on `0.2.1-rc.*`, `1755` on `0.2.0-rc.*`).
 
 ## Verification
 
-Building and verifying against the `0.2.2-rc.3` devDeps requires Node `>= 24.9.0` (that toolchain dropped Node 22). The published plugin has no separate Node floor of its own — it runs on whatever Node the host runs.
+Building and verifying against the `0.3.0-rc.2` devDeps requires Node `^24.22.3 || >=26.13.1` (that train's `engines.node`). The published plugin has no separate Node floor of its own — it runs on whatever Node the host runs.
 
 ```sh
 pnpm install
