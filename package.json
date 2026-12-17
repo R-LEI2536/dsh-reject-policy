@@ -13,6 +13,7 @@
     "./client": {
       "default": "./lib/client.js"
     },
+    "./icon": "./icon.svg",
     "./src/*": "./src/*"
   },
   "dsh": {

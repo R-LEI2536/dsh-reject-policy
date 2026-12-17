@@ -50,6 +50,7 @@ rejected, and optionally halts the turn after the rejection.
 - Published entrypoints (`package.json#exports`):
   - `.` → host runtime
   - `./client` → client runtime
+  - `./icon` → plugin artwork (`icon.svg`, 36×36, circle with a slash for a denied call)
   - `./src/*` → raw sources
 - Bundler: `tsdown` (see `tsdown.config.ts`). Produces `lib/index.js` (host,
   ESM) and `lib/client.js` (browser, CJS-wrapped lazy factory).
