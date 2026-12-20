@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.8.1 (2026-12-20)
+
+DSH `0.3.0-rc.4` alignment. Per the
+[DSH 0.3.0-rc.4 plugin upgrade guide](../deepseek-harness-dsh-v0.3.0-rc.2/DSH-0.3.0-rc.4-插件升级指南.md)
+§4.2: no upstream surface this plugin consumes changed between `0.3.0-rc.2`
+and `0.3.0-rc.4`, so there are no source changes; the host rewrite/stop
+behavior and the Web client surfaces are unchanged.
+
+- **deps**: the 11 consumed `@deepseek-ai/dsh-*` devDependencies are re-pinned
+  exact to `0.3.0-rc.4`; the base devDependencies move to the target host
+  versions `@deepseek-ai/cordis` `4.2.1` / `@deepseek-ai/schemastery`
+  `3.20.1`. `pnpm-lock.yaml` was regenerated in place with
+  `--no-frozen-lockfile --config.minimumReleaseAge=0`; no `0.3.0-rc.2`
+  resolution remains.
+- **peers**: unchanged at `^0.2.2-rc.3 || ^0.3.0-rc.2`. The `^0.2.2-rc.3`
+  floor is still the detection floor, and `^0.3.0-rc.2` covers `0.3.0-rc.4`
+  through `0.3.1` without admitting `0.4.0-rc.1`; `engines.dsh` stays absent,
+  so the manifest remains peer-based.
+- **host / client**: unchanged. Detection stays info-only on the persisted
+  `ApprovalError` / `APPROVAL_REJECTED` identity; `ci:drift` still finds both
+  strings in the rc.4 `@deepseek-ai/dsh-tools/src/error-codes.ts`.
+- **compat**: the boot gate accepts the manifest on `0.3.0-rc.4` and still
+  accepts `0.2.2-rc.3` (wide floor); the exact-previous controls are rejected.
+- **CUA**: no default config change. Whether native CUA tool rejections carry
+  the same `ApprovalError` / `APPROVAL_REJECTED` identity is not measured on
+  Linux and remains to be confirmed on macOS/Windows.
+
+Verified on `0.3.0-rc.4` devDeps (Node 26.15.0, pnpm 12.30.1):
+`pnpm install`; host `typecheck`; client `typecheck:client`; `ci:drift`
+(both identities found in the installed `dsh-tools/src/error-codes.ts`);
+`test` (27/27 across 8 cases); `build` (host + client). Compatibility gate
+with the target's own `app-boot@0.3.0-rc.4`: manifest PASS on `0.3.0-rc.4`
+and PASS on `0.3.0-rc.2` (wide floor), controls REJECT (exact previous
+`engines.dsh`, exact previous peer, exact target `engines.dsh` at the
+previous runtime). Bundle patch `cordis.patch.yml` parses.
+
+`lib/` is intentionally **not** in the alignment commit: per `AGENTS.md`, the
+worktree build's `lib/client.js` differs only by the absolute-path-derived
+CSS-module hash, so the worktree `lib/` is restored; the final `lib/` is
+rebuilt from the main checkout after merge (no source change).
+
+Still to verify live once the host moves to `0.3.0-rc.4`: cold start without
+a boot-gate warning (and rejection on an old host); the Plugins-page Configure
+card and composer chip; a volatile `mode` write from both surfaces; a real
+approval rejection with `error.info` rewriting and stopping the turn; and the
+CUA rejection path on macOS/Windows.
+
 ## 0.8.0 (2026-12-15)
 
 DSH `0.3.0-rc.2` alignment. Per the

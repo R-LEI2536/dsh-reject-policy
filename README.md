@@ -44,7 +44,7 @@ Only `APPROVAL_REJECTED` counts. `APPROVAL_CANCELLED` (the user cancelled the ap
 
 ## Installation
 
-Requires DSH `^0.2.2-rc.3 || ^0.3.0-rc.2` (that is, `0.2.2-rc.3` and later in the `0.2` line, or `0.3.0-rc.2` through `0.3.1`). Builds and tests target `0.3.0-rc.2`.
+Requires DSH `^0.2.2-rc.3 || ^0.3.0-rc.2` (that is, `0.2.2-rc.3` and later in the `0.2` line, or `0.3.0-rc.2` through `0.3.1`). Builds and tests target `0.3.0-rc.4`.
 
 The `0.2.2-rc.3` floor is the detection floor: older approval denials carry no `error.info`, so the boot compatibility gate rejects the install there. Install the plugin in the same batch as the host upgrade.
 
@@ -158,7 +158,7 @@ Append-only, prefix-stable: the rewritten text is part of a new tool result appe
 
 ## Verification
 
-Building and testing against the `0.3.0-rc.2` devDependencies requires Node `^24.22.3 || >=26.13.1` (that train's `engines.node`). The published plugin has no Node floor of its own and runs on whatever Node the host runs.
+Building and testing against the `0.3.0-rc.4` devDependencies requires Node `^24.22.3 || >=26.13.1` (that train's `engines.node`). The published plugin has no Node floor of its own and runs on whatever Node the host runs.
 
 ```sh
 pnpm install

@@ -5,11 +5,11 @@ rejected, and optionally halts the turn after the rejection.
 
 ## Project
 
-- Standalone DSH plugin package (version `0.8.0`, `name = dsh-reject-policy`).
+- Standalone DSH plugin package (version `0.8.1`, `name = dsh-reject-policy`).
 - Targets DSH `0.2.2-rc.3`+ and the `0.3.0` train from `0.3.0-rc.2` (`^0.2.2-rc.3 ||
   ^0.3.0-rc.2` peer ranges; the 11 consumed `@deepseek-ai/dsh-*` packages are
   also pinned as exact `devDependencies` to the latest verified rc
-  (`0.3.0-rc.2`) for typecheck/build). The `^0.2.2-rc.3` floor is the
+  (`0.3.0-rc.4`) for typecheck/build). The `^0.2.2-rc.3` floor is the
   **detection floor**: approval denials carry `error.info` only from
   `0.2.2-rc.3`, and info-only detection means anything older can never
   trigger — so the boot compatibility gate now rejects installs on
@@ -24,7 +24,7 @@ rejected, and optionally halts the turn after the rejection.
   supplies the `immediately: true` rows `ui-slots` / `ui-primitives`; the host
   half still serves `0.2.2-rc.3+` hosts, but keep `0.7.0` when the Plugins
   card / composer chip must work on a `0.2.2` host (React 18 there).
-- Building and verifying against the `0.3.0-rc.2` devDeps requires Node
+- Building and verifying against the `0.3.0-rc.4` devDeps requires Node
   `^24.22.3 || >=26.13.1` (that train's `engines.node`); the machine's
   default Node 24.18.0 is below the floor, so use the fnm Node 26.15.0 bin:
   `PATH=/home/hive/.local/share/fnm/node-versions/v26.15.0/installation/bin:$PATH`.
@@ -278,8 +278,9 @@ Run from the repo root with `pnpm`.
   node-semver's default prerelease rules (`^0.2.0-rc.1` never resolves
   `0.2.1-rc.*`) — bump both explicitly when chasing a new train. The
   `0.2.2-rc.1` train raised the base libraries to `@deepseek-ai/cordis`
-  `4.1.0` and `@deepseek-ai/schemastery` `3.19.0`; `0.3.0-rc.2` raises them
-  to `4.2.0` / `3.20.0`. The peers must cover both the old and the new minor
+  `4.1.0` and `@deepseek-ai/schemastery` `3.19.0`; `0.3.0-rc.2` raised them
+  to `4.2.0` / `3.20.0`, and `0.3.0-rc.4` raises them to `4.2.1` / `3.20.1`.
+  The peers must cover both the old and the new minor
   (`^4.0.5`, `^3.18.5`), because `~4.0.5` / `~3.18.5` stop below them. The
   0.3.0 bump updated the tracked `pnpm-lock.yaml` in place; only delete it if
   a stale resolution persists.

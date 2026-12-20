@@ -181,7 +181,7 @@ plugin-reject-policy/
 
 ## 9. 验证状态
 
-> 当前验证状态（0.8.0，DSH `0.3.0-rc.2` devDeps）见 `CHANGELOG.md` 的 0.8.0
+> 当前验证状态（0.8.1，DSH `0.3.0-rc.4` devDeps）见 `CHANGELOG.md` 的 0.8.1
 > 节；下表混有 0.3.0（0.1.7-rc.2 对齐）与 0.7.0 开发期的记录，测试条数已按当前值更新。
 > 0.3.0 的真机消费侧验证见
 > [UPGRADE-0.1.7-LESSONS.md](./UPGRADE-0.1.7-LESSONS.md) §2 验证矩阵。
@@ -189,9 +189,9 @@ plugin-reject-policy/
 | 检查 | 状态 |
 |---|---|
 | `tests/reject-policy-check.mts` | ✅ 27/27（info-only 检测起；0.5.3 为 25/25） |
-| `pnpm run typecheck` / `typecheck:client` | ✅ 0.8.0 在 `0.3.0-rc.2` devDeps 上实跑通过 |
-| `pnpm run ci:drift` | ✅ 断言双身份契约：`ApprovalError` 名 + `APPROVAL_REJECTED` 码（0.5.3 曾为文案前缀 + code；`0.3.0-rc.2` 命中 `src/error-codes.ts`） |
-| `pnpm run build` | ✅ 0.8.0 在 worktree 实跑通过；最终 `lib/` 由 main checkout 重建后单独提交 |
+| `pnpm run typecheck` / `typecheck:client` | ✅ 0.8.1 在 `0.3.0-rc.4` devDeps 上实跑通过 |
+| `pnpm run ci:drift` | ✅ 断言双身份契约：`ApprovalError` 名 + `APPROVAL_REJECTED` 码（0.5.3 曾为文案前缀 + code；`0.3.0-rc.4` 命中 `src/error-codes.ts`） |
+| `pnpm run build` | ✅ 0.8.1 在 worktree 实跑通过；最终 `lib/` 由 main checkout 重建后单独提交 |
 | `scratch-plugin/tests/smoke-apply.mts`、`gate-check.mts` | ✅ 0.3.0 开发期通过（已不在本仓库） |
 | `pnpm --filter @deepseek-ai/dsh-agent-loop test` | — 不再适用（本仓库不是 monorepo 子包） |
 | composer dock 分支门禁（typecheck / typecheck:client / ci:drift / 27 断言 / worktree 本地 build + bundle 纯度） | ✅ 2026-11-22 分支收尾快照全过；最终 `lib/` 由 main checkout 重建后单独提交（CSS-module hash 绑定源文件绝对路径） |
@@ -204,7 +204,7 @@ plugin-reject-policy/
 4. **不在 agent loop 之外的 bash 工具调用上生效**：harness 自己的 bash 工具不走 agent loop，本插件看不到。
 5. **dock 写的仍是 profile patch，不是 per-session**：入口搬进了会话，粒度没变——mode 是 profile 级设置，多会话/多窗口共享。
 6. **liveshare 非 owner 看不到 dock（与卡片一致）**：`settings/describe` 是 owner-only（`endpoint-classification.ts:111` on 0.2.2-rc.3; `:132` on 0.3.0-rc.2），非 owner 的 describe 失败 → `whileServed` 永不注册，整条不存在；`writable=false` 的「可见但 inert」是只读 provider 的预留防御路径（当前上游恒 `writable=true`），不是已触发的行为。
-7. **0.3.0 的 Web 客户端面需要 React 19**：`react` / `react-dom` 已是 `^19.3.1`，import 改走 `ui-primitives/client` / `ui-slots/client`；host 半仍接受 `0.2.2-rc.3+`，但 `0.2.2` 宿主的 React 18 无法加载 0.8.0 的卡片/chip，需继续用 0.7.0。
+7. **0.3.0 的 Web 客户端面需要 React 19**：`react` / `react-dom` 已是 `^19.3.1`，import 改走 `ui-primitives/client` / `ui-slots/client`；host 半仍接受 `0.2.2-rc.3+`，但 `0.2.2` 宿主的 React 18 无法加载 0.8.1 的卡片/chip，需继续用 0.7.0。
 
 ## 11. 替代方案（被否决的）
 
